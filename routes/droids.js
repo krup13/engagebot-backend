@@ -74,7 +74,7 @@ router.post('/:droidId/heartbeat', verifyDroid, async (req, res) => {
     const droid = await Droid.findOneAndUpdate(
       { droidId: req.params.droidId },
       { ...patch, lastPing: pingLabel.format(now), lastPingAt: now },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!droid) return res.status(404).json({ message: 'Droid not found' });
     res.json(droid.toPublic());
@@ -95,7 +95,7 @@ router.patch('/:id', verifyToken, adminOnly, async (req, res) => {
     if (patch.serialNumber !== undefined && !String(patch.serialNumber).trim()) {
       return res.status(400).json({ message: 'serialNumber cannot be empty' });
     }
-    let droid = await Droid.findByIdAndUpdate(req.params.id, patch, { new: true });
+    let droid = await Droid.findByIdAndUpdate(req.params.id, patch, { returnDocument: 'after' });
     if (!droid) return res.status(404).json({ message: 'Droid not found' });
     if (req.body.assignedRoom !== undefined && req.body.assignedRoom !== droid.assignedRoom) {
       await assignDroidToClass(droid.droidId, req.body.assignedRoom);

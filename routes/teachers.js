@@ -54,7 +54,7 @@ router.patch('/profile', verifyToken, async (req, res) => {
     const teacher = await Teacher.findByIdAndUpdate(
       req.user.id,
       { name: name.trim() },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!teacher) return res.status(404).json({ message: 'Teacher not found' });
     await syncScheduleNames(req.user.id, teacher.name);
@@ -106,7 +106,7 @@ router.patch('/:id', verifyToken, adminOnly, async (req, res) => {
     }
     if (patch.email) patch.email = patch.email.trim().toLowerCase();
 
-    const teacher = await Teacher.findByIdAndUpdate(req.params.id, patch, { new: true });
+    const teacher = await Teacher.findByIdAndUpdate(req.params.id, patch, { returnDocument: 'after' });
     if (!teacher) return res.status(404).json({ message: 'Teacher not found' });
     if (patch.name) await syncScheduleNames(req.params.id, teacher.name);
     res.json(teacher.toPublic());

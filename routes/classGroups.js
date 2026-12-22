@@ -56,7 +56,7 @@ router.patch('/:id', verifyToken, adminOnly, async (req, res) => {
     const renamed = patch.name !== undefined && patch.name !== oldName;
 
     if (!renamed) {
-      const group = await ClassGroup.findByIdAndUpdate(req.params.id, patch, { new: true });
+      const group = await ClassGroup.findByIdAndUpdate(req.params.id, patch, { returnDocument: 'after' });
       if (patch.droidId !== undefined) await syncClassDroid(group, existing.droidId);
       return res.json(group.toPublic());
     }
@@ -67,7 +67,7 @@ router.patch('/:id', verifyToken, adminOnly, async (req, res) => {
     const session = await mongoose.startSession();
     try {
       await session.withTransaction(async () => {
-        group = await ClassGroup.findByIdAndUpdate(req.params.id, patch, { new: true, session });
+        group = await ClassGroup.findByIdAndUpdate(req.params.id, patch, { returnDocument: 'after', session });
         await ClassSchedule.updateMany({ classGroup: oldName }, { classGroup: newName }, { session });
         await Student.updateMany({ classGroup: oldName }, { classGroup: newName }, { session });
         await Droid.updateMany({ assignedRoom: oldName }, { assignedRoom: newName }, { session });

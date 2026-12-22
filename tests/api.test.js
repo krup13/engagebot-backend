@@ -173,6 +173,22 @@ describe('step 2: data fixes', () => {
     assert.equal(new Date(res.body.endedAt).toISOString(), '2026-11-02T01:00:00.000Z');
   });
 
+  test('the droid\'s student states are saved and reach the teacher, also after a summary', async () => {
+    const report = await models.SessionReport.create({ date: '2026-11-04', subject: 'Maths', classGroup: '5A', startTime: '08:00' });
+    const states = { focused: 70, distracted: 20, anxious: 10 };
+    const sent = await droid(request(app).patch(`/api/reports/${report.id}`)).send({
+      studentEngagements: [{ studentId: studentA.id, studentName: 'Ali', engagementLevel: 'high', focusScore: 68, stateDistribution: states }],
+    });
+    assert.equal(sent.status, 200, sent.text);
+
+    // No predictions were uploaded for this session, so a summary must keep the droid's own results.
+    assert.equal((await droid(request(app).post(`/api/emotion/sessions/${report.id}/summarize`)).send({ complete: true })).status, 200);
+
+    const res = await as(request(app).get('/api/reports?date=2026-11-04'), tokenA);
+    assert.equal(res.status, 200, res.text);
+    assert.deepEqual(res.body.find(r => r.id === report.id).studentEngagements[0].stateDistribution, states);
+  });
+
   test('students sharing a name in a class do not receive each other\'s scores', async () => {
     const twin1 = await models.Student.create({ name: 'Same Name', icNumber: '3', classGroup: '5C', studentId: 'STU-00031' });
     const twin2 = await models.Student.create({ name: 'Same Name', icNumber: '4', classGroup: '5C', studentId: 'STU-00032' });

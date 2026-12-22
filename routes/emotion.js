@@ -179,7 +179,7 @@ router.patch('/predictions/:segmentId/label', verifyToken, requireEmotionDb, asy
     const prediction = await EmotionPrediction.findOneAndUpdate(
       { segment_id: req.params.segmentId },
       { teacher_label: label === null ? null : label.trim() },
-      { new: true },
+      { returnDocument: 'after' },
     ).lean();
     if (!prediction) return res.status(404).json({ message: 'Prediction not found' });
     await mirror.queueLabel(req.params.segmentId);

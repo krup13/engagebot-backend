@@ -15,6 +15,10 @@ const studentEngagementSchema = new mongoose.Schema({
   // from YOLOv8-Pose keypoints -- separate from poseDistribution, which is
   // head pose (forward/down/side/away) derived from the face mesh.
   postureDistribution: { type: mongoose.Schema.Types.Mixed, default: {} },
+  // % of the time the droid saw this student in each state (focused/engaged/
+  // distracted/spacing_out/sleepy/anxious), from its student_states.py.
+  // "anxious" only means possible cues, never a finding about the student.
+  stateDistribution: { type: mongoose.Schema.Types.Mixed, default: {} },
   timeline: { type: [{ t: Number, score: Number }], default: [] },
 }, { _id: false });
 
@@ -64,10 +68,9 @@ function toTimestamp(date, time) {
   return isNaN(parsed) ? undefined : parsed;
 }
 
-sessionReportSchema.pre('validate', function (next) {
+sessionReportSchema.pre('validate', function () {
   if (this.isModified('date') || this.isModified('startTime')) this.startedAt = toTimestamp(this.date, this.startTime);
   if (this.isModified('date') || this.isModified('endTime')) this.endedAt = toTimestamp(this.date, this.endTime);
-  next();
 });
 
 sessionReportSchema.statics.toTimestamp = toTimestamp;

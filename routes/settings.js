@@ -20,7 +20,7 @@ router.patch('/', verifyToken, adminOnly, async (req, res) => {
     const settings = await Settings.findOneAndUpdate(
       {},
       { recessTime: recessTime ?? '' },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     );
     res.json({ recessTime: settings.recessTime || '' });
   } catch (err) { sendError(res, err); }

@@ -85,7 +85,7 @@ async function runOnce() {
     const job = await MirrorJob.findOneAndUpdate(
       { nextAttemptAt: { $lte: now } },
       { $set: { nextAttemptAt: new Date(now.getTime() + LEASE_MS) } },
-      { sort: { kind: -1, queuedAt: 1 }, new: true }, // segments before labels, oldest first
+      { sort: { kind: -1, queuedAt: 1 }, returnDocument: 'after' }, // segments before labels, oldest first
     ).lean();
     if (!job) break;
 

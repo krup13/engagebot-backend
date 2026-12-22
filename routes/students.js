@@ -198,7 +198,7 @@ router.post('/:id/face-embeddings', verifyToken, async (req, res) => {
     const student = await Student.findByIdAndUpdate(
       req.params.id,
       { faceEmbeddings: embeddings, faceEnrolledAt: new Date() },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!student) return res.status(404).json({ message: 'Student not found' });
     res.json({ id: student._id.toString(), enrolledVectors: embeddings.length, faceEnrolledAt: student.faceEnrolledAt });
