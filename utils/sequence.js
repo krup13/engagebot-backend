@@ -11,7 +11,7 @@ async function nextSequence(key, readCurrentMax) {
       if (err.code !== 11000) throw err; // another request created it first
     }
   }
-  const counter = await Counter.findByIdAndUpdate(key, { $inc: { seq: 1 } }, { new: true }).lean();
+  const counter = await Counter.findByIdAndUpdate(key, { $inc: { seq: 1 } }, { returnDocument: 'after' }).lean();
   return counter.seq;
 }
 

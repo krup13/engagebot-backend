@@ -120,7 +120,7 @@ router.patch('/:id', verifyToken, adminOnly, async (req, res) => {
       if (clash) return res.status(409).json({ message: clash });
     }
 
-    const session = await ClassSchedule.findByIdAndUpdate(req.params.id, patch, { new: true });
+    const session = await ClassSchedule.findByIdAndUpdate(req.params.id, patch, { returnDocument: 'after' });
 
     const newTeacherId = patch.teacherId?.toString();
     const oldTeacherId = oldSession.teacherId?.toString();
